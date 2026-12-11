@@ -90,10 +90,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
     toggleNotifications(): void {
         this.showNotifications = !this.showNotifications;
-        if (this.showNotifications && this.notifications.length === 0) {
+        if (this.showNotifications) {
+            // Fetch every time it opens so new notifications show up without a page reload
             this.notificationService.getNotifications().subscribe({
                 next: (notifications) => {
                     this.notifications = notifications;
+                    this.unreadCount = notifications.filter(n => !n.read).length;
                 }
             });
         }
@@ -120,6 +122,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
         this.showNotifications = false;
         if (notification.videoId) {
             this.router.navigate(['/video-details', notification.videoId]);
+        } else if (notification.actorId) {
+            this.router.navigate(['/channel', notification.actorId]);
         }
     }
 

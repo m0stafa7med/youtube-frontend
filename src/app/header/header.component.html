@@ -49,6 +49,10 @@
                              *ngIf="notification.videoThumbnail"
                              [src]="notification.videoThumbnail"
                              alt="">
+                        <img class="notification-avatar"
+                             *ngIf="notification.type === 'NEW_SUBSCRIBER'"
+                             [src]="notification.actorPicture || 'assets/avatar.svg'"
+                             alt="">
                         <div class="notification-content">
                             <p class="notification-message">{{ notification.message }}</p>
                             <span class="notification-time">{{ notification.createdAt | timeAgo }}</span>

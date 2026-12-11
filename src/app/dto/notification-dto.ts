@@ -4,6 +4,8 @@ export interface NotificationDto {
     videoId: string;
     videoThumbnail: string;
     type: string;
+    actorId?: string;
+    actorPicture?: string;
     read: boolean;
     createdAt: string;
 }

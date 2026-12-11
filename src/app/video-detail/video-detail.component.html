@@ -114,13 +114,13 @@
                 </div>
             </div>
 
-            <button mat-raised-button color="warn" *ngIf="showSubscribeButton" (click)="subscribeToUser()">
+            <button mat-raised-button color="warn" *ngIf="showSubscribeButton && !isOwner" (click)="subscribeToUser()">
                 Subscribe
             </button>
             <button
                     mat-raised-button
                     class="subscribed-btn"
-                    *ngIf="showUnSubscribeButton"
+                    *ngIf="showUnSubscribeButton && !isOwner"
                     (click)="unSubscribeToUser()">
                 Subscribed
             </button>
