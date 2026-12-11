@@ -49,6 +49,12 @@
 .search-container button {
     height: 100%;
     width: 64px;
+    /* mat-icon-button adds 8px padding meant for a 40px square button; center the icon instead */
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
     border-radius: 0 20px 20px 0;
     background: var(--header-search-btn-bg);
     border: 1px solid var(--header-search-border);
@@ -194,12 +200,19 @@ mat-form-field .mat-form-field-underline {
     font-size: 14px;
 }
 
-/* User Avatar */
+/* User Avatar: same 40px box as the other icon buttons, picture centered inside it */
 .user-avatar-btn {
     padding: 0 !important;
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 8px;
 }
 
 .user-avatar {
+    display: block;
     width: 32px;
     height: 32px;
     border-radius: 50%;
