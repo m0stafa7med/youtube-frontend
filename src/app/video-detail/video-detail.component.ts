@@ -1,4 +1,6 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnDestroy, OnInit} from '@angular/core';
+import {combineLatest, distinctUntilChanged, forkJoin, map, of, catchError, Subscription} from 'rxjs';
+import {VideoDto} from '../dto/video-dto';
 import {ActivatedRoute, Router} from "@angular/router";
 import {VideoService} from "../service/video.service";
 import {UserService} from "../service/user.service";
@@ -15,7 +17,7 @@ import {OidcSecurityService} from 'angular-auth-oidc-client';
     styleUrls: ['./video-detail.component.css'],
     standalone: false
 })
-export class VideoDetailComponent implements OnInit {
+export class VideoDetailComponent implements OnInit, OnDestroy {
 
     videoId!: string;
     videoUrl!: string;
@@ -38,6 +40,9 @@ export class VideoDetailComponent implements OnInit {
     isOwner: boolean = false;
 
     showReportMenu: boolean = false;
+    upNextVideos: VideoDto[] = [];
+    upNextLoaded: boolean = false;
+    private routeSubscription?: Subscription;
     showPlaylistMenu: boolean = false;
     userPlaylists: PlaylistDto[] = [];
     isAuthenticated: boolean = false;
@@ -53,17 +58,60 @@ export class VideoDetailComponent implements OnInit {
                 private playlistService: PlaylistService,
                 private reportService: ReportService,
                 private oidcSecurityService: OidcSecurityService) {
-        this.videoId = this.activatedRoute.snapshot.params['videoId'];
-
-        // Check auth state first, then load video
-        this.oidcSecurityService.isAuthenticated$.subscribe(({isAuthenticated}) => {
+        // Reload whenever the video id in the URL changes (e.g. clicking an "Up next" video,
+        // which reuses this component) or the login state changes.
+        this.routeSubscription = combineLatest([
+            this.activatedRoute.paramMap.pipe(map(params => params.get('videoId') as string), distinctUntilChanged()),
+            this.oidcSecurityService.isAuthenticated$.pipe(map(({isAuthenticated}) => isAuthenticated), distinctUntilChanged())
+        ]).subscribe(([videoId, isAuthenticated]) => {
+            const videoChanged = videoId !== this.videoId;
+            this.videoId = videoId;
             this.isAuthenticated = isAuthenticated;
-            this.loadVideo();
+            if (videoChanged) {
+                window.scrollTo({top: 0});
+            }
+            this.loadVideo(videoChanged);
         });
     }
 
-    private loadVideo() {
-        this.videoService.getVideo(this.videoId).subscribe(data => {
+    ngOnDestroy(): void {
+        this.routeSubscription?.unsubscribe();
+    }
+
+    /** Suggestions for the right column: same-category videos first, then the newest ones. */
+    private loadUpNext(currentId: string, category: string) {
+        this.upNextLoaded = false;
+        const page = (category?: string, sort = 'createdAt') =>
+            this.videoService.getAllVideosPaginated(0, 20, sort, category).pipe(
+                map(response => (response?.content ?? []) as VideoDto[]),
+                catchError(() => of([] as VideoDto[])));
+
+        forkJoin([category ? page(category, 'viewCount') : of([] as VideoDto[]), page()])
+            .subscribe(([sameCategory, newest]) => {
+                if (currentId !== this.videoId) {
+                    return; // user already moved to another video
+                }
+                const seen = new Set<string>([currentId]);
+                this.upNextVideos = [...sameCategory, ...newest].filter(video => {
+                    const show = !seen.has(video.id) && !!video.title && video.videoStatus !== 'PRIVATE';
+                    seen.add(video.id);
+                    return show;
+                }).slice(0, 20);
+                this.upNextLoaded = true;
+            });
+    }
+
+    private loadVideo(loadSuggestions: boolean) {
+        // Drop the old player/comments so they are re-created for the new video
+        this.videoAvailable = false;
+        this.isOwner = false;
+        this.showSubscribeButton = true;
+        this.showUnSubscribeButton = false;
+        const videoId = this.videoId;
+        this.videoService.getVideo(videoId).subscribe(data => {
+            if (loadSuggestions) {
+                this.loadUpNext(videoId, data.category);
+            }
             this.videoUrl = data.videoUrl;
             this.videoTitle = data.title;
             this.videoDescription = data.description;

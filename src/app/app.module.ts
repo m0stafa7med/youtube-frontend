@@ -31,6 +31,7 @@ import {MatDividerModule} from "@angular/material/divider";
 import {MatCardModule} from "@angular/material/card";
 import {CommentsComponent} from "./comments/comments.component";
 import {TimeAgoPipe} from "./pipes/time-ago.pipe";
+import {DurationPipe} from "./pipes/duration.pipe";
 
 @NgModule({ declarations: [
         AppComponent,
@@ -62,7 +63,7 @@ import {TimeAgoPipe} from "./pipes/time-ago.pipe";
         HeaderComponent,
         AuthConfigModule,
         MatDividerModule,
-        MatCardModule, CommentsComponent, TimeAgoPipe],
+        MatCardModule, CommentsComponent, TimeAgoPipe, DurationPipe],
     providers: [provideHttpClient(withInterceptorsFromDi()),
         { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
     ] })

@@ -144,6 +144,26 @@
 
     <!-- RIGHT: SUGGESTIONS -->
     <div class="video-secondary">
-        <!--        <app-video-suggestions></app-video-suggestions>-->
+        <a class="up-next-item"
+           *ngFor="let video of upNextVideos"
+           [routerLink]="['/video-details', video.id]">
+            <div class="up-next-thumb">
+                <img *ngIf="video.thumbnailUrl" [src]="video.thumbnailUrl" alt="" loading="lazy">
+                <div *ngIf="!video.thumbnailUrl" class="up-next-thumb-placeholder">
+                    <mat-icon>play_circle_outline</mat-icon>
+                </div>
+                <span class="up-next-duration" *ngIf="video.duration">{{ video.duration | duration }}</span>
+            </div>
+            <div class="up-next-info">
+                <div class="up-next-title">{{ video.title }}</div>
+                <div class="up-next-channel">{{ video.userFullName || 'Unknown' }}</div>
+                <div class="up-next-meta">
+                    {{ video.viewCount }} views<span *ngIf="video.createdAt"> &bull; {{ video.createdAt | timeAgo }}</span>
+                </div>
+            </div>
+        </a>
+        <div class="up-next-empty" *ngIf="upNextLoaded && upNextVideos.length === 0">
+            No other videos yet
+        </div>
     </div>
 </div>
