@@ -41,7 +41,7 @@ export class CommentsComponent implements OnInit {
     }
 
     ngOnInit(): void {
-        this.currentUserId = this.userService.getUserId();
+        this.userService.getCurrentUserId().subscribe(id => this.currentUserId = id);
         this.loadComments();
     }
 

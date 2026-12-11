@@ -58,12 +58,12 @@
 
                     <!-- Edit/Delete for own comments -->
                     <button mat-icon-button
-                            *ngIf="comment.authorId === currentUserId"
+                            *ngIf="currentUserId && comment.authorId === currentUserId"
                             (click)="editComment(comment)">
                         <mat-icon>edit</mat-icon>
                     </button>
                     <button mat-icon-button
-                            *ngIf="comment.authorId === currentUserId"
+                            *ngIf="currentUserId && comment.authorId === currentUserId"
                             (click)="deleteComment(comment.id)">
                         <mat-icon>delete</mat-icon>
                     </button>
@@ -112,21 +112,42 @@
                                 <span class="username">{{ reply.authorFullName || 'Unknown' }}</span>
                                 <span class="time">{{ reply.createdAt | timeAgo }}</span>
                             </div>
-                            <div class="comment-text">
-                                {{ reply.commentText }}
+                            <!-- Normal view -->
+                            <div *ngIf="editingCommentId !== reply.id">
+                                <div class="comment-text">
+                                    {{ reply.commentText }}
+                                </div>
+                                <div class="comment-actions-row">
+                                    <button mat-icon-button>
+                                        <mat-icon>thumb_up</mat-icon>
+                                    </button>
+                                    <button mat-icon-button>
+                                        <mat-icon>thumb_down</mat-icon>
+                                    </button>
+                                    <!-- Edit/Delete for own replies -->
+                                    <button mat-icon-button
+                                            *ngIf="currentUserId && reply.authorId === currentUserId"
+                                            (click)="editComment(reply)">
+                                        <mat-icon>edit</mat-icon>
+                                    </button>
+                                    <button mat-icon-button
+                                            *ngIf="currentUserId && reply.authorId === currentUserId"
+                                            (click)="deleteComment(reply.id)">
+                                        <mat-icon>delete</mat-icon>
+                                    </button>
+                                </div>
                             </div>
-                            <div class="comment-actions-row">
-                                <button mat-icon-button>
-                                    <mat-icon>thumb_up</mat-icon>
-                                </button>
-                                <button mat-icon-button>
-                                    <mat-icon>thumb_down</mat-icon>
-                                </button>
-                                <button mat-icon-button
-                                        *ngIf="reply.authorId === currentUserId"
-                                        (click)="deleteComment(reply.id)">
-                                    <mat-icon>delete</mat-icon>
-                                </button>
+
+                            <!-- Edit mode -->
+                            <div class="edit-mode" *ngIf="editingCommentId === reply.id">
+                                <input type="text"
+                                       class="edit-input"
+                                       [(ngModel)]="editText"
+                                       (keyup.enter)="saveEdit(reply)" />
+                                <div class="edit-actions">
+                                    <button mat-button (click)="cancelEdit()">Cancel</button>
+                                    <button mat-raised-button color="primary" (click)="saveEdit(reply)">Save</button>
+                                </div>
                             </div>
                         </div>
                     </div>

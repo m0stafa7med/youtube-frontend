@@ -54,7 +54,6 @@ export class VideoDetailComponent implements OnInit {
                 private reportService: ReportService,
                 private oidcSecurityService: OidcSecurityService) {
         this.videoId = this.activatedRoute.snapshot.params['videoId'];
-        this.currentUserId = this.userService.getUserId();
 
         // Check auth state first, then load video
         this.oidcSecurityService.isAuthenticated$.subscribe(({isAuthenticated}) => {
@@ -77,7 +76,10 @@ export class VideoDetailComponent implements OnInit {
             this.userFullName = data.userFullName;
             this.userPicture = data.userPicture;
             this.createdAt = data.createdAt;
-            this.isOwner = this.currentUserId === data.userId;
+            this.userService.getCurrentUserId().subscribe(id => {
+                this.currentUserId = id;
+                this.isOwner = !!id && id === data.userId;
+            });
 
             if (data.userId) {
                 this.userService.getUserProfile(data.userId).subscribe(user => {
