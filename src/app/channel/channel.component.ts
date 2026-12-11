@@ -29,6 +29,7 @@ export class ChannelComponent implements OnInit {
     videos: VideoDto[] = [];
     loading: boolean = true;
     isSubscribed: boolean = false;
+    isOwnChannel: boolean = false;
 
     constructor(private activatedRoute: ActivatedRoute,
                 private userService: UserService) {
@@ -37,6 +38,24 @@ export class ChannelComponent implements OnInit {
     ngOnInit(): void {
         this.userId = this.activatedRoute.snapshot.params['userId'];
         this.loadChannel();
+        this.loadSubscriptionStatus();
+    }
+
+    /** Ask the server whether the logged-in user already follows this channel (survives reloads). */
+    loadSubscriptionStatus(): void {
+        this.userService.getCurrentUserId().subscribe(currentUserId => {
+            if (!currentUserId) {
+                return; // logged out: keep showing Subscribe
+            }
+            this.isOwnChannel = currentUserId === this.userId;
+            if (this.isOwnChannel) {
+                return;
+            }
+            this.userService.isSubscribed(this.userId).subscribe({
+                next: subscribed => this.isSubscribed = subscribed,
+                error: () => {}
+            });
+        });
     }
 
     loadChannel(): void {

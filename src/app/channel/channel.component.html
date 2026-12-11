@@ -13,7 +13,7 @@
                 <span class="video-count">{{ user.videoCount }} videos</span>
             </div>
         </div>
-        <div class="channel-actions">
+        <div class="channel-actions" *ngIf="!isOwnChannel">
             <button mat-raised-button color="warn"
                     *ngIf="!isSubscribed"
                     (click)="subscribe()">

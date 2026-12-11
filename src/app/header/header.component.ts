@@ -129,13 +129,19 @@ export class HeaderComponent implements OnInit, OnDestroy {
     }
 
     login() {
-        console.log('Login clicked, attempting authorize...');
-        this.oidcSecurityService.authorize();
-        console.log('authorize() called');
+        // prompt=login: always show the Auth0 login screen so you can pick an account,
+        // instead of silently reusing an existing Auth0 session
+        this.oidcSecurityService.authorize(undefined, {customParams: {prompt: 'login'}});
     }
 
     logOff() {
-        this.oidcSecurityService.logoffAndRevokeTokens();
-        this.oidcSecurityService.logoffLocal();
+        // Revokes the refresh token, then redirects to Auth0's logout endpoint to end the
+        // Auth0 session too (the Observable must be subscribed or nothing happens).
+        this.oidcSecurityService.logoffAndRevokeTokens().subscribe({
+            error: () => {
+                this.oidcSecurityService.logoffLocal();
+                window.location.href = '/';
+            }
+        });
     }
 }
