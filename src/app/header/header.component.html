@@ -50,7 +50,7 @@
                              [src]="notification.videoThumbnail"
                              alt="">
                         <img class="notification-avatar"
-                             *ngIf="notification.type === 'NEW_SUBSCRIBER'"
+                             *ngIf="!notification.videoThumbnail && notification.actorId"
                              [src]="notification.actorPicture || 'assets/avatar.svg'"
                              alt="">
                         <div class="notification-content">
